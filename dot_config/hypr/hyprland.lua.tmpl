@@ -1,0 +1,191 @@
+-- ==============================================================================
+-- CHEZMOI VARIABLES
+-- ==============================================================================
+{{- $chassisType := "desktop" }}
+{{- if eq .chezmoi.os "linux" }}
+{{-   $chassisType = (output "hostnamectl" "--json=short" | mustFromJson).Chassis }}
+{{- end }}
+
+-- ==============================================================================
+-- LUA VARIABLES
+-- ==============================================================================
+local mod = "ALT"
+local menu = "fuzzel"
+local terminal = "footclient"
+local screenshot = "bash -c 'hyprpicker -rz & PID=$!; sleep 0.2; FILE=\"$HOME/Pictures/Screenshots/$(date +%Y%m%d-%H%M%S)\"; GEOM=$(slurp -w 2 -c 00E5FF -b 00000066); sleep 0.1; grim -g \"$GEOM\" \"$FILE.png\"; kill $PID; [ -f \"$FILE.png\" ] && cwebp -q 80 \"$FILE.png\" -o \"$FILE.webp\" && wl-copy -t image/png < \"$FILE.png\" && rm \"$FILE.png\"'"
+
+-- ==============================================================================
+-- AUTOSTART & ENVIRONMENT
+-- ==============================================================================
+hl.on("hyprland.start", function()
+    hl.exec_cmd("xhost + local:")
+    hl.exec_cmd("waybar")
+    hl.exec_cmd("hypridle")
+    hl.exec_cmd("foot --server")
+end)
+
+-- set env vars for XDG
+hl.env("XDG_SESSION_TYPE", "wayland")
+hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
+hl.env("XDG_SESSION_DESKTOP", "Hyprland")
+
+-- ==============================================================================
+-- GENERAL CONFIGURATION (hl.config)
+-- ==============================================================================
+hl.config({
+    animations = {
+        enabled = true
+    },
+    decoration = {
+        rounding = 5,
+        blur = {
+            enabled = false,
+            passes = 1,
+            size = 3,
+            vibrancy = 0.169600
+        }
+    },
+    master = {
+        mfact = 0.5
+    },
+    general = {
+        border_size = 0,
+        gaps_in = 2,
+        gaps_out = 0,
+        layout = "master"
+    },
+    input = {
+        kb_layout = "pl, us",
+        kb_options = "caps:escape",
+        numlock_by_default = true,
+        repeat_delay = 300,
+        repeat_rate = 40,
+{{- if eq $chassisType "desktop" }}
+        sensitivity = -0.5,
+{{- end }}
+        touchpad = {
+            natural_scroll = true,
+            scroll_factor = 0.200000
+        }
+    },
+    misc = {
+        disable_splash_rendering = true,
+        force_default_wallpaper = 0,
+        middle_click_paste = false
+    },
+{{- if eq $chassisType "desktop" }}
+    render = {
+        cm_auto_hdr = 0 -- disable HDR on full screen (broken)
+    }
+{{- end }}
+})
+
+-- ==============================================================================
+-- ANIMATION OVERRIDES
+-- ==============================================================================
+hl.animation({ leaf = "windows",     enabled = true, speed = 8,  bezier = "default", style = "popin 80%" })
+hl.animation({ leaf = "border",      enabled = true, speed = 10, bezier = "default" })
+hl.animation({ leaf = "borderangle", enabled = true, speed = 8,  bezier = "default" })
+hl.animation({ leaf = "fade",        enabled = true, speed = 7,  bezier = "default" })
+hl.animation({ leaf = "workspaces",  enabled = true, speed = 6,  bezier = "default", style = "slidefade 20%" })
+
+-- ==============================================================================
+-- LAYER & WINDOW RULES
+-- ==============================================================================
+-- Required for slurp screenshot capture - disable animation which would be visible in screenshots
+hl.layer_rule({
+    match = { namespace = "^(selection)$" },
+    no_anim = true
+})
+
+-- ==============================================================================
+-- MONITORS
+-- ==============================================================================
+{{- if eq $chassisType "desktop" }}
+hl.monitor({ output = "HDMI-A-3", mode = "1920x1080@60", position = "0x100", scale = 1 })
+hl.monitor({ output = "DP-1", mode = "2560x1440@120", position = "1920x0", scale = 1, cm = "auto" })
+{{- else }}
+hl.monitor({ output = "LVDS-1", mode = "1600x900@60", position = "0x0", scale = 1 })
+hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@60", position = "1600x0", scale = 1.5 })
+hl.monitor({ output = "VGA-1", mode = "1920x1080@60", position = "1600x0", scale = 2 })
+{{- end }}
+
+-- ==============================================================================
+-- WORKSPACE RULES
+-- ==============================================================================
+{{- if eq $chassisType "desktop" }}
+hl.workspace_rule({ workspace = "1", monitor = "DP-1", persistent = true, default = true })
+hl.workspace_rule({ workspace = "2", monitor = "DP-1", persistent = true })
+hl.workspace_rule({ workspace = "3", monitor = "DP-1", persistent = true })
+hl.workspace_rule({ workspace = "4", monitor = "DP-1", persistent = true })
+hl.workspace_rule({ workspace = "5", monitor = "DP-1", persistent = true })
+hl.workspace_rule({ workspace = "6", monitor = "DP-1", persistent = true })
+hl.workspace_rule({ workspace = "7", monitor = "HDMI-A-3", persistent = true, default = true })
+hl.workspace_rule({ workspace = "8", monitor = "HDMI-A-3", persistent = true })
+hl.workspace_rule({ workspace = "9", monitor = "HDMI-A-3", persistent = true })
+hl.workspace_rule({ workspace = "10", monitor = "DP-1", persistent = true })
+{{- else }}
+for i = 1, 10 do
+    local is_default = (i == 1)
+    hl.workspace_rule({ workspace = tostring(i), monitor = "LVDS-1", persistent = true, default = is_default })
+end
+{{- end }}
+
+-- ==============================================================================
+-- KEYBINDS
+-- ==============================================================================
+-- Core Actions
+hl.bind(mod .. " + CTRL + T", hl.dsp.exec_cmd(terminal))
+hl.bind(mod .. " + SHIFT + Return", hl.dsp.exec_cmd(terminal))
+hl.bind(mod .. " + Q", hl.dsp.window.close())
+hl.bind(mod .. " + CTRL + SHIFT + Q", hl.dsp.exit())
+hl.bind(mod .. " + W", hl.dsp.window.fullscreen({ action = "toggle" }))
+hl.bind(mod .. " + F", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mod .. " + P", hl.dsp.exec_cmd(menu))
+hl.bind(mod .. " + Space", hl.dsp.exec_cmd(menu))
+hl.bind(mod .. " + Tab", hl.dsp.focus({ last = true }))
+hl.bind(mod .. " + CTRL + SHIFT + L", hl.dsp.exec_cmd("hyprlock --immediate"))
+hl.bind("Print", hl.dsp.exec_cmd(screenshot))
+
+-- Focus
+hl.bind(mod .. " + H", hl.dsp.focus({ direction = "l" }))
+hl.bind(mod .. " + L", hl.dsp.focus({ direction = "r" }))
+hl.bind(mod .. " + K", hl.dsp.focus({ direction = "u" }))
+hl.bind(mod .. " + J", hl.dsp.focus({ direction = "d" }))
+
+-- Move Window
+hl.bind(mod .. " + SHIFT + H", hl.dsp.window.move({ direction = "l" }))
+hl.bind(mod .. " + SHIFT + L", hl.dsp.window.move({ direction = "r" }))
+hl.bind(mod .. " + SHIFT + K", hl.dsp.window.move({ direction = "u" }))
+hl.bind(mod .. " + SHIFT + J", hl.dsp.window.move({ direction = "d" }))
+
+hl.bind(mod .. " + SHIFT + Left", hl.dsp.window.move({ direction = "l" }))
+hl.bind(mod .. " + SHIFT + Right", hl.dsp.window.move({ direction = "r" }))
+hl.bind(mod .. " + SHIFT + Up", hl.dsp.window.move({ direction = "u" }))
+hl.bind(mod .. " + SHIFT + Down", hl.dsp.window.move({ direction = "d" }))
+
+-- Resize
+hl.bind(mod .. " + CTRL + H", hl.dsp.window.resize({ x = -50, y = 0, relative = true }))
+hl.bind(mod .. " + CTRL + L", hl.dsp.window.resize({ x = 50, y = 0, relative = true }))
+hl.bind(mod .. " + CTRL + K", hl.dsp.window.resize({ x = 0, y = -50, relative = true }))
+hl.bind(mod .. " + CTRL + J", hl.dsp.window.resize({ x = 0, y = 50, relative = true }))
+
+-- Mouse Interactions
+hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
+hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+-- Workspace Navigation
+for i = 1, 9 do
+    local key = tostring(i)
+    hl.bind(mod .. " + " .. key, hl.dsp.focus({ workspace = key }))
+    hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = key }))
+end
+
+-- Workspace 10 overrides
+hl.bind(mod .. " + 0", hl.dsp.focus({ workspace = "10" }))
+hl.bind(mod .. " + SHIFT + 0", hl.dsp.window.move({ workspace = "10" }))
+
+-- Volume Control
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("pamixer -i 1"), { repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("pamixer -d 1"), { repeating = true })
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("pamixer -t"))
