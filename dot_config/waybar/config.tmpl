@@ -8,16 +8,17 @@
     "modules-left": [
       "hyprland/workspaces"
     ],
-    "modules-center": [],
+    "modules-center": [
+      "custom/picker",
+      "custom/notes",
+      "hyprland/language",
+      "pulseaudio#microphone"
+    ],
     "modules-right": [
       // "tray",
       "custom/suspend",
-      "custom/picker",
-      "custom/notes",
       "network",
       "bluetooth",
-      "hyprland/language",
-      "pulseaudio#microphone",
       "pulseaudio#audio",
 {{- if ne $chassisType "desktop" }}
       "backlight",
