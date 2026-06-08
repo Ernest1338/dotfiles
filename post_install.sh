@@ -25,6 +25,7 @@ sudo pacman -S --noconfirm --needed \
     unzip \
     thunar \
     pavucontrol \
+    pamixer \
     openbsd-netcat
     # i2c-tools \
 
@@ -134,12 +135,12 @@ chezmoi apply
 mkdir -p ~/.local/state/bash
 touch ~/.local/state/bash/history
 
-# network manager set dns to 1.1.1.1 and 9.9.9.9
+# network manager set dns to 94.140.14.14 and 1.1.1.1
 nmcli -g name,type connection  show  --active | awk -F: '/ethernet|wireless/ { print $1 }' | while read connection
 do
   nmcli con mod "$connection" ipv6.ignore-auto-dns yes
   nmcli con mod "$connection" ipv4.ignore-auto-dns yes
-  nmcli con mod "$connection" ipv4.dns "1.1.1.1 9.9.9.9"
+  nmcli con mod "$connection" ipv4.dns "94.140.14.14 1.1.1.1"
   nmcli con down "$connection" && nmcli con up "$connection"
 done
 
@@ -154,6 +155,9 @@ wget https://raw.githubusercontent.com/Ernest1338/wallpapers/refs/heads/main/ast
 
 # setup screenshots dir
 mkdir -p ~/Pictures/Screenshots
+
+# set correct FN mode
+echo "options hid_apple fnmode=2" | sudo tee /etc/modprobe.d/hid_apple.conf
 
 # on laptop only
 read -p "Are you want to apply laptop settings? (y/n) " -n 1 -r
