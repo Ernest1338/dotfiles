@@ -3,20 +3,21 @@
     font-family: FontAwesome, Roboto, Helvetica, Arial, sans-serif;
     font-size: 13px;
     font-weight: bold;
+    padding: 1px; /* Global padding reset for GTK elements */
+    margin: 0;  /* Global margin reset */
 }
 
 /* 1. Transparent Base */
 window#waybar {
     opacity: 0.9;
     background-color: transparent;
-    /* Removed the top border to allow the pills to float cleanly */
 }
 
 window#waybar.hidden {
     opacity: 0.2;
 }
 
-/* 2. Base Pill Styling (Squarish) */
+/* 2. Base Pill Styling (Squarish, flattened vertically) */
 #workspaces,
 #clock,
 #battery,
@@ -30,19 +31,19 @@ window#waybar.hidden {
 #custom-notes {
     background-color: rgba(43, 48, 59, 0.9);
     border: 1px solid rgba(100, 114, 125, 0.4); /* Subtle border for definition */
-    border-radius: 4px; /* Squarish pills (change to 0 for perfect squares) */
-    margin: 0px 4px; /* Horizontal gaps between pills, 0 vertical to maintain height */
-    padding: 0 16px;
+    border-radius: 4px; /* Squarish pills */
+    margin: 0px 4px;    /* Horizontal gaps between pills, 0px vertical */
+    padding: 0px 16px;  /* 0px top/bottom, 16px left/right */
     box-shadow: 0 2px 3px rgba(0, 0, 0, 0.2);
 }
 
 /* 3. Subtle Colors for Specific Modules */
-#clock { color: #EBCB8B; }       /* Subtle Nordic Yellow */
-#network { color: #81A1C1; }     /* Subtle Nordic Blue */
-#bluetooth { color: #B48EAD; }   /* Subtle Nordic Purple */
-#battery { color: #A3BE8C; }     /* Subtle Nordic Green */
-#backlight { color: #D08770; }   /* Subtle Nordic Orange */
-#pulseaudio { color: #8FBCBB; }  /* Subtle Nordic Cyan */
+#clock { color: #EBCB8B; }        /* Subtle Nordic Yellow */
+#network { color: #81A1C1; }      /* Subtle Nordic Blue */
+#bluetooth { color: #B48EAD; }    /* Subtle Nordic Purple */
+#battery { color: #A3BE8C; }      /* Subtle Nordic Green */
+#backlight { color: #D08770; }    /* Subtle Nordic Orange */
+#pulseaudio { color: #8FBCBB; }   /* Subtle Nordic Cyan */
 #language { color: #cccccc; }
 
 /* Remove default button styling */
@@ -50,6 +51,8 @@ button {
     box-shadow: inset 0 -3px transparent;
     border: none;
     border-radius: 0;
+    padding: 0;
+    margin: 0;
 }
 
 button:hover {
@@ -57,17 +60,16 @@ button:hover {
     box-shadow: inset 0 -3px #ffffff;
 }
 
-/* 4. Workspaces Logic - Redesigned */
+/* 4. Workspaces Logic */
 #workspaces {
-    padding: 0 4px;
+    padding: 0px 2px; /* Tiny horizontal spacing inside the workspace capsule */
 }
 
 /* Base button styling (Occupied state by default) */
 #workspaces button {
-    /* Set a base minimum width instead of horizontal padding */
-    min-width: 32px; /* You may need to tweak this number slightly */
-    padding: 0;      /* Remove horizontal padding */
-    margin: 2px 2px;
+    min-width: 32px;
+    padding: 0px;       /* Strip vertical and horizontal padding */
+    margin: 1px 2px;    /* 0px vertical margin to prevent stretching the bar */
     border-radius: 4px;
     color: #E5E9F0;
     background-color: rgba(67, 76, 94, 0.6);
@@ -87,17 +89,14 @@ button:hover {
 /* Empty state: Workspaces WITHOUT windows */
 #workspaces button.empty {
     color: #4C566A; /* Dark, recessed Nord grey */
-    background-color: transparent; /* Blends into the outer pill */
+    background-color: transparent;
 }
 
 /* Active state: The workspace you are currently looking at */
 #workspaces button.active {
     color: #2E3440;
     background-color: #88C0D0;
-
-    /* Expand via min-width instead of padding */
-    min-width: 48px; /* You may need to tweak this number slightly */
-    /* font-weight: 900; */
+    min-width: 48px;
 }
 
 /* Urgent state: Workspaces requesting attention */
