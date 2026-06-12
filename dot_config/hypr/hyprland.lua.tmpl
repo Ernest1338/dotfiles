@@ -13,6 +13,7 @@ local mod = "ALT"
 local menu = "fuzzel"
 local terminal = "footclient"
 local screenshot = "bash -c 'hyprpicker -rz & PID=$!; sleep 0.2; FILE=\"$HOME/Pictures/Screenshots/$(date +%Y%m%d-%H%M%S)\"; GEOM=$(slurp -w 2 -c 00E5FF -b 00000066); sleep 0.1; grim -g \"$GEOM\" \"$FILE.png\"; kill $PID; [ -f \"$FILE.png\" ] && cwebp -q 80 \"$FILE.png\" -o \"$FILE.webp\" && wl-copy -t image/png < \"$FILE.png\" && rm \"$FILE.png\"'"
+local screenshot_clipboard_only = "bash -c 'hyprpicker -rz & PID=$!; sleep 0.2; GEOM=$(slurp -w 2 -c 00E5FF -b 00000066); sleep 0.1; grim -g \"$GEOM\" - | wl-copy; kill $PID'"
 
 -- ==============================================================================
 -- AUTOSTART & ENVIRONMENT
@@ -146,6 +147,7 @@ hl.bind(mod .. " + Space", hl.dsp.exec_cmd(menu))
 hl.bind(mod .. " + Tab", hl.dsp.focus({ last = true }))
 hl.bind(mod .. " + CTRL + SHIFT + L", hl.dsp.exec_cmd("hyprlock --immediate"))
 hl.bind("Print", hl.dsp.exec_cmd(screenshot))
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd(screenshot_clipboard_only))
 
 -- Focus
 hl.bind(mod .. " + H", hl.dsp.focus({ direction = "l" }))
