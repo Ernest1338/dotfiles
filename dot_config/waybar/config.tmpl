@@ -26,13 +26,15 @@
 {{- end }}
       "clock"
     ],
-    "height": 24,
+    "height": {{- if eq $chassisType "desktop" }} 24 {{- else }} 20 {{- end }},
     "position": "bottom",
 {{- if eq $chassisType "desktop" }}
     "output": [ "HDMI-A-3" ],
     "layer": "overlay",
 {{- else }}
     "output": [ "LVDS-1" ],
+    "margin-top": 1,
+    "margin-bottom": 1,
 {{- end }}
     "backlight": {
       "format": "   {}%",

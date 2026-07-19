@@ -144,3 +144,54 @@ button:hover {
     animation-iteration-count: infinite;
     animation-direction: alternate;
 }
+
+{{- $chassisType := "desktop" }}
+{{- if eq .chezmoi.os "linux" }}
+{{-   $chassisType = (output "hostnamectl" "--json=short" | mustFromJson).Chassis }}
+{{- end }}
+
+{{- if ne $chassisType "desktop" }}
+
+/* =============================================
+   Laptop-only: compact bar overrides (20px)
+   ============================================= */
+
+* {
+    font-size: 12px;
+    padding: 0;
+}
+
+window#waybar {
+    min-height: 20px;
+}
+
+#workspaces,
+#clock,
+#battery,
+#backlight,
+#network,
+#bluetooth,
+#pulseaudio,
+#language,
+#custom-picker,
+#custom-suspend,
+#custom-notes {
+    border-width: 0 1px;
+    border-style: solid;
+    border-color: rgba(100, 114, 125, 0.4);
+    box-shadow: none;
+    padding: 0px 13px;
+    min-height: 20px;
+}
+
+#workspaces {
+    padding: 0px 2px;
+}
+
+#workspaces button {
+    margin: 0px 2px;
+    box-shadow: none;
+    min-height: 20px;
+}
+
+{{- end }}
