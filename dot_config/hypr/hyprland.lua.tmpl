@@ -107,7 +107,7 @@ hl.monitor({ output = "HDMI-A-3", mode = "1920x1080@60", position = "0x100", sca
 hl.monitor({ output = "DP-1", mode = "2560x1440@120", position = "1920x0", scale = 1, cm = "auto" })
 {{- else }}
 hl.monitor({ output = "LVDS-1", mode = "1600x900@60", position = "0x0", scale = 1 })
-hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@60", position = "1600x0", scale = 1.5 })
+hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@60", position = "1600x0", scale = 1.0 })
 hl.monitor({ output = "VGA-1", mode = "1920x1080@60", position = "1600x0", scale = 2 })
 {{- end }}
 
@@ -126,10 +126,20 @@ hl.workspace_rule({ workspace = "8", monitor = "HDMI-A-3", persistent = true })
 hl.workspace_rule({ workspace = "9", monitor = "HDMI-A-3", persistent = true })
 hl.workspace_rule({ workspace = "10", monitor = "DP-1", persistent = true })
 {{- else }}
-for i = 1, 10 do
-    local is_default = (i == 1)
-    hl.workspace_rule({ workspace = tostring(i), monitor = "LVDS-1", persistent = true, default = is_default })
-end
+-- for i = 1, 10 do
+--     local is_default = (i == 1)
+--     hl.workspace_rule({ workspace = tostring(i), monitor = "LVDS-1", persistent = true, default = is_default })
+-- end
+hl.workspace_rule({ workspace = "1", monitor = "HDMI-A-1", persistent = true, default = true })
+hl.workspace_rule({ workspace = "2", monitor = "HDMI-A-1", persistent = true })
+hl.workspace_rule({ workspace = "3", monitor = "HDMI-A-1", persistent = true })
+hl.workspace_rule({ workspace = "4", monitor = "HDMI-A-1", persistent = true })
+hl.workspace_rule({ workspace = "5", monitor = "HDMI-A-1", persistent = true })
+hl.workspace_rule({ workspace = "6", monitor = "HDMI-A-1", persistent = true })
+hl.workspace_rule({ workspace = "7", monitor = "LVDS-1", persistent = true, default = true })
+hl.workspace_rule({ workspace = "8", monitor = "LVDS-1", persistent = true })
+hl.workspace_rule({ workspace = "9", monitor = "LVDS-1", persistent = true })
+hl.workspace_rule({ workspace = "10", monitor = "HDMI-A-1", persistent = true })
 {{- end }}
 
 -- ==============================================================================
